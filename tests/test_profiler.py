@@ -22,7 +22,7 @@ def test_csv_profiling():
     assert isinstance(json_output, str)
 
 def test_sqlite_profiling():
-    engine = create_engine("sqlite:///data/Chinook_Sqlite.sqlite")
+    engine = create_engine("sqlite:///data/chinook.db")
     with engine.connect() as conn:
         stats = DataProfiler.profile_sql_column(conn, "Customer", "Email")
         assert stats["null_count"] == 0
