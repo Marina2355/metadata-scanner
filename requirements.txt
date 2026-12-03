@@ -1,5 +1,10 @@
-pandas
-sqlalchemy
-pytest
+pandas>=2.0.0
+numpy>=2.0.0
+SQLAlchemy>=2.0.0
+pytest>=9.0.0
 python-dotenv
-pyarrow
+pyarrow>=14.0.0
+psycopg2-binary>=2.9.0
+python-dateutil
+tzdata
+typing_extensions

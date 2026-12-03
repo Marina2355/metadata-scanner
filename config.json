@@ -1,0 +1,16 @@
+{
+"sources": [
+{
+"id": "chinook_db",
+"type": "sqlite",
+"path": "./data/chinook.db"
+},
+{
+"id": "local_files",
+"type": "folder",
+"path": "./data"
+}
+],
+"output": "./catalog.json",
+"sample_limit": 5
+}
