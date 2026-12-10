@@ -1,0 +1,192 @@
+{"description": "проверка качества поиска по каталогу данных",
+"top_k": 5,
+"test_cases": [
+    {
+        "id": 1,
+        "query": "найти электронную почту клиентов",
+        "expected": ["chinook_db.Customer.Email", "local_files.customers.email"]
+    },
+    {
+        "id": 2,
+        "query": "найти номера телефонов клиентов",
+        "expected": ["chinook_db.Customer.Phone", "local_files.customers.phone"]
+    },
+    {
+        "id": 3,
+        "query": "найти адреса клиентов",
+        "expected": [
+            "chinook_db.Customer.Address",
+            "chinook_db.Customer.City",
+            "chinook_db.Customer.Country"
+        ]
+    },
+    {
+        "id": 4,
+        "query": "найти информацию о сотрудниках",
+        "expected": [
+            "chinook_db.Employee.FirstName",
+            "chinook_db.Employee.LastName",
+            "chinook_db.Employee.Title",
+            "local_files.employees.full_name",
+            "local_files.employees.department"
+        ]
+    },
+    {
+        "id": 5,
+        "query": "найти зарплаты сотрудников",
+        "expected": ["local_files.employees.salary"]
+    },
+    {
+        "id": 6,
+        "query": "найти даты приёма сотрудников на работу",
+        "expected": [
+            "chinook_db.Employee.HireDate",
+            "local_files.employees.hire_date"
+        ]
+    },
+    {
+    "id": 7,
+    "query": "найти суммы денежных операций",
+    "expected": [
+        "local_files.transactions.amount",
+        "local_files.transactions.currency"
+    ]
+    },
+    {
+    "id": 8,
+    "query": "найти статусы денежных операций",
+    "expected": ["local_files.transactions.status"]
+    },
+    {
+    "id": 9,
+    "query": "узнать количество заказов клиентов",
+    "expected": [
+        "local_files.customers.total_orders",
+        "chinook_db.Invoice.CustomerId",
+        "chinook_db.Invoice.InvoiceId"
+    ]
+},
+{
+    "id": 10,
+    "query": "найти счета и общую сумму",
+    "expected": [
+        "chinook_db.Invoice.Total",
+"chinook_db.Invoice.InvoiceDate",
+"chinook_db.Invoice.CustomerId"
+]
+},
+{
+"id": 11,
+"query": "найти названия музыкальных композиций",
+"expected": [
+"chinook_db.Track.Name",
+"chinook_db.Track.Composer"
+]
+},
+{
+"id": 12,
+"query": "найти музыкальные жанры",
+"expected": [
+"chinook_db.Genre.Name",
+"chinook_db.Track.GenreId"
+]
+},
+{
+"id": 13,
+"query": "найти альбомы и исполнителей",
+"expected": [
+"chinook_db.Album.Title",
+"chinook_db.Album.ArtistId",
+"chinook_db.Artist.Name"
+]
+},
+{
+"id": 14,
+"query": "найти плейлисты и треки в них",
+"expected": [
+"chinook_db.Playlist.Name",
+"chinook_db.PlaylistTrack.PlaylistId",
+"chinook_db.PlaylistTrack.TrackId",
+"chinook_db.Track.Name"
+]
+},
+{
+"id": 15,
+"query": "найти форматы музыкальных файлов",
+"expected": [
+"chinook_db.MediaType.Name",
+"chinook_db.Track.MediaTypeId"
+]
+},
+{
+"id": 16,
+"query": "где лежат оклады и зарплаты работников",
+"expected": [
+"local_files.employees.salary"
+]
+},
+{
+"id": 17,
+"query": "персональные данные с мобильными телефонами",
+"expected": [
+"local_files.employees.phone",
+"local_files.customers.phone",
+"chinook_db.Customer.Phone"
+]
+},
+{
+"id": 18,
+"query": "финансовые переводы и суммы чеков",
+"expected": [
+"local_files.transactions.amount",
+"chinook_db.Invoice.Total"
+]
+},
+{
+"id": 19,
+"query": "база заказчиков и покупателей по городам",
+"expected": [
+"local_files.customers.city",
+"chinook_db.Customer.City"
+]
+},
+{
+"id": 20,
+"query": "дата приема в штат и подразделения компании",
+"expected": [
+"local_files.employees.hire_date",
+"local_files.employees.department",
+"chinook_db.Employee.HireDate"
+]
+},
+{
+"id": 21,
+"query": "почтовые ящики клиентов для рассылки",
+"expected": [
+"local_files.customers.email",
+"chinook_db.Customer.Email",
+"local_files.employees.email"
+]
+},
+{
+"id": 22,
+"query": "музыкальные композиции и исполнители",
+"expected": [
+"chinook_db.Track.Name",
+"chinook_db.Track.Composer",
+"chinook_db.Artist.Name",
+"chinook_db.Album.Title"
+]
+},
+{
+"id": 23,
+"query": "e-mail и контактные данные персонала",
+"expected": [
+"local_files.employees.email",
+"local_files.employees.phone",
+"chinook_db.Employee.Email",
+"chinook_db.Employee.Phone"
+]
+}
+]
+}
