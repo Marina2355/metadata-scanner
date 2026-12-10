@@ -26,3 +26,14 @@ print("колво тестовых запросов:", len(test_data["test_cases
 for test in test_data["test_cases"]:
     print("\nЗапрос:", test["query"])
     print("Ожидаемые результаты:", test["expected"])
+    
+    def test_evaluate_search_calculates_metrics():
+        expected = ["A", "B", "C"]
+        found = ["A", "X", "B", "Y", "Z"]
+        result = evaluate_search(expected, found, top_k=5)
+        
+        assert result["correct"] == ["A", "B"]
+        assert result["extra"] == ["X", "Y", "Z"]
+        assert result["missing"] == ["C"]
+        assert round(result["precision"], 2) == 0.4
+        assert round(result["recall"], 2) == 0.67
