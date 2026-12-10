@@ -1,0 +1,42 @@
+[
+  {
+    "query": "где лежат оклады и зарплаты работников",
+    "expected_tables": ["employees"],
+    "category": "ru_synonyms"
+  },
+  {
+    "query": "персональные данные с мобильными телефонами",
+    "expected_tables": ["employees", "customers", "Customer"],
+    "category": "pii_detection"
+  },
+  {
+    "query": "финансовые переводы и суммы чеков",
+    "expected_tables": ["transactions", "Invoice"],
+    "category": "cross_source_finance"
+  },
+  {
+    "query": "база заказчиков и покупателей по городам",
+    "expected_tables": ["customers", "Customer"],
+    "category": "ru_en_mapping"
+  },
+  {
+    "query": "дата приема в штат и подразделения компании",
+    "expected_tables": ["employees", "Employee"],
+    "category": "column_semantics"
+  },
+  {
+    "query": "почтовые ящики клиентов для рассылки",
+    "expected_tables": ["customers", "Customer", "employees"],
+    "category": "email_pii"
+  },
+  {
+    "query": "музыкальные композиции и исполнители",
+    "expected_tables": ["Track", "Artist", "Album"],
+    "category": "domain_terms"
+  },
+  {
+    "query": "e-mail и контактные данные персонала",
+    "expected_tables": ["employees", "Employee"],
+    "category": "mixed_language"
+  }
+]

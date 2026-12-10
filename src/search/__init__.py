@@ -13,3 +13,4 @@ __all__ = [
     "build_searchable_text",
     "extract_catalog_documents",
 ]
+
