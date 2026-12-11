@@ -1,4 +1,5 @@
-from src.search_engine import HybridSearchEngine
+from src.search.search_engine import HybridSearchEngine
+
 
 
 def get_sample_catalog():
