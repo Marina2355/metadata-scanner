@@ -1,67 +1,68 @@
-# Metadata Scanner
+# Metadata Scanner & Data Discovery Tool
 
-Учебный проект: сканер метаданных. Программа читает базу данных SQLite и файлы CSV/Parquet и сохраняет описание данных в файл catalog.json. Сами данные она не меняет.
+Учебный проект (ТЗ №1 и ТЗ №2): сканер метаданных и система умного гибридного поиска по каталогу данных. Программа подключается к базе данных SQLite и файлам CSV/Parquet, собирает схемы, статистику, PII-метки в `catalog.json` (не изменяя сами данные) и выполняет поиск по запросам на русском и английском языках.
 
-В catalog.json попадает: названия таблиц и файлов, колонки с типами, количество строк, примеры значений и немного статистики (пустые и уникальные значения, минимум и максимум). Если колонка похожа на email, телефон или пароль, она помечается.
+## Возможности
+- **Сбор метаданных и профилирование (ТЗ №1):** извлечение таблиц, колонок, типов, количества строк, примеров значений, статистики (`null_count`, `unique_count`, `min`, `max`) и автоматическая детекция персональных данных (`EMAIL`, `PHONE`, `SECRET`).
+- **Умный гибридный поиск (ТЗ №2):**
+  - **BM25** (`rank-bm25`) с нормализацией (`CamelCase`, `snake_case`, регистр), стеммингом и двуязычным RU/EN словарём синонимов.
+  - **Семантический поиск** на базе локальной мультиязычной модели `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (косинусное сходство эмбеддингов).
+  - **Гибридный поиск** с объединением рангов через **Reciprocal Rank Fusion (RRF)** и единым JSON-интерфейсом `search(query, top_k=10)`.
 
 ## Как запустить
 
-Нужен Python 3.10 или новее.
+Требуется Python 3.10 или новее.
 
-1. Скачать проект:
+1. Клонировать репозиторий и перейти в папку проекта:
+   ```bash
+   git clone https://github.com
+   cd metadata-scanner
+   ```
 
-git clone https://github.com/Marina2355/metadata-scanner.git
-cd metadata-scanner
+2. Создать и активировать виртуальное окружение:
+   - Windows (PowerShell):
+     ```powershell
+     python -m venv venv
+     venv\Scripts\Activate.ps1
+     ```
+   - Mac / Linux:
+     ```bash
+     python -m venv venv
+     source venv/bin/activate
+     ```
 
-2. Включить виртуальное окружение (папка venv уже лежит в проекте).
+3. Установить зависимости:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Windows (PowerShell):
-venv\Scripts\Activate.ps1
+4. Запустить сканер метаданных и демонстрацию умного поиска:
+   ```bash
+   python main.py
+   ```
+   В результате обновится файл `catalog.json` и в консоль выведутся примеры гибридного поиска.
 
-Mac / Linux:
-source venv/bin/activate
+## Тесты и оценка качества поиска
 
-Если venv не заработал (другая система или версия Python), можно создать новое окружение командой python -m venv venv и включить его так же.
+- Запуск модульных тестов (`pytest`):
+  ```bash
+  python -m pytest
+  ```
 
-Если PowerShell ругается на запрет скриптов, один раз выполнить:
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+- Запуск оценки качества поиска (BM25 vs Semantic vs Hybrid) на тестовом наборе из 23 запросов:
+  ```bash
+  python tests/evaluate_search.py --queries tests/test_search.json --out eval_results_v2
+  ```
 
-3. Установить библиотеки:
-
-pip install -r requirements.txt
-
-4. Запустить:
-
-python main.py
-
-Все команды надо выполнять в папке, где лежит main.py. В консоли будут сообщения о ходе работы (какой источник подключаем, какая таблица обрабатывается). В конце появится файл catalog.json.
-
-## Тесты
-
-python -m pytest
-
-Тестов три, все проходят: поиск email и телефонов, статистика по CSV, подключение к базе chinook.db.
-
-## Данные
-
-В папке data лежат тестовые данные: база chinook.db (SQLite), файлы employees.csv и transactions.csv, а также customers.parquet. Какие источники сканировать, указано в config.json. Чтобы добавить свой файл, нужно дописать его туда и запустить программу заново.
-
-Скрипт scripts/generate_data.py нужен, чтобы заново создать тестовые CSV и Parquet.
-
-## Что где лежит
-
-data - тестовые данные
-scripts - скрипт для генерации данных
-src - код (коннекторы и profiler.py со статистикой)
-tests - тесты
-config.json - настройки источников
-main.py - главный файл, запускает всё
-catalog.json - результат работы
-
-Docker не нужен.
-
-## Если не работает
-
-Ошибка «can’t open file main.py» - вы в другой папке, перейдите туда, где лежит main.py.
-Ошибка «No module named ...» - не включено окружение или не поставлены библиотеки (шаг 3).
-Тест падает с «no such table» - проверьте, что в data лежит chinook.db.
+## Структура проекта
+- `data/` — тестовые источники данных (`chinook.db`, `employees.csv`, `transactions.csv`, `customers.parquet`).
+- `scripts/` — генератор тестовых данных (`generate_data.py`) и скрипт проверки влияния словаря синонимов (`evaluate_quality_impact.py`).
+- `src/connectors/` — абстрактный класс `BaseConnector`, коннекторы к БД и файлам, фабрика `create_connector`.
+- `src/profiler.py` — сбор описательной статистики и детекция PII (`DataProfiler`).
+- `src/data_adapter.py` — преобразование каталога в поисковые документы (`CatalogAdapter`).
+- `src/search/` — нормализация, RU/EN синонимы (`enricher.py`) и движок гибридного поиска (`HybridSearchEngine` в `search_engine.py`).
+- `tests/` — автотесты (`pytest`), тестовый набор запросов (`test_search.json`) и скрипт расчёта метрик (`evaluate_search.py`).
+- `config.json` — конфигурация сканируемых источников.
+- `main.py` — точка входа, запускающая полный конвейер и предоставляющая функцию `search(query, top_k)`.
+- `catalog.json` — сгенерированный каталог метаданных.
+- `search_quality_report.md` — отчёт по сравнительному тестированию методов поиска.

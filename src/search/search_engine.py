@@ -1,8 +1,9 @@
-import re
 from typing import Any, Dict, List
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
+
+from src.search.enricher import get_synonyms_for_token, normalize_text
 
 
 class HybridSearchEngine:
@@ -16,22 +17,67 @@ class HybridSearchEngine:
         self.embeddings = None
 
     @staticmethod
-    def _normalize_and_tokenize(text: str) -> List[str]:
-        cleaned = re.sub(r"[^a-zA-Zа-яА-Я0-9]+", " ", text.lower()).strip()
-        return [token for token in cleaned.split() if len(token) > 1]
+    def _stem_word(word: str) -> str:
+        if len(word) <= 3:
+            return word
+        ru_suffixes = (
+            "ами", "ями", "ому", "ему", "ого", "его", "ыми", "ими",
+            "ов", "ев", "ей", "ам", "ям", "ах", "ях", "ом", "ем",
+            "ую", "юю", "ая", "яя", "ое", "ее", "ые", "ие", "ый", "ий", "ой",
+            "у", "ю", "а", "я", "ы", "и", "е", "о", "ь",
+        )
+        for suf in ru_suffixes:
+            if word.endswith(suf) and len(word) - len(suf) >= 3:
+                return word[:-len(suf)]
+
+        en_suffixes = ("ing", "ed", "es", "s")
+        for suf in en_suffixes:
+            if word.endswith(suf) and len(word) - len(suf) >= 3:
+                return word[:-len(suf)]
+        return word
+
+    @classmethod
+    def _normalize_and_tokenize(cls, text: str) -> List[str]:
+        cleaned = normalize_text(text).replace("ё", "е")
+        return [cls._stem_word(token) for token in cleaned.split() if len(token) > 1]
 
     def _build_document_text(self, item: Dict[str, Any]) -> str:
-        parts = [
-            str(item.get("source", "")),
-            str(item.get("table", "")),
-            str(item.get("description", "")),
+        source_raw = str(item.get("source", ""))
+        table_raw = str(item.get("table", ""))
+        description_raw = str(item.get("description", ""))
+
+        parts: List[str] = [
+            normalize_text(source_raw),
+            normalize_text(table_raw),
         ]
+
+        table_syns = get_synonyms_for_token(table_raw)
+        if table_syns:
+            parts.extend(table_syns)
+
+        if description_raw:
+            parts.append(normalize_text(description_raw))
+
         columns = item.get("columns", [])
         if isinstance(columns, list):
-            parts.extend([str(c) for c in columns])
+            for col in columns:
+                col_str = str(col)
+                parts.append(normalize_text(col_str))
+                col_syns = get_synonyms_for_token(col_str)
+                if col_syns:
+                    parts.extend(col_syns)
+
         tags = item.get("pii_tags", [])
         if isinstance(tags, list):
-            parts.extend([str(t) for t in tags])
+            for tag in tags:
+                tag_str = str(tag)
+                parts.append(normalize_text(tag_str))
+                tag_syns = get_synonyms_for_token(tag_str)
+                if tag_syns:
+                    parts.extend(tag_syns)
+                if tag_str.upper() in ("EMAIL", "PHONE", "SECRET"):
+                    parts.append("персональные данные pii")
+
         return " ".join(p for p in parts if p).strip()
 
     def index_catalog(self, catalog_items: List[Dict[str, Any]]) -> None:
@@ -71,7 +117,8 @@ class HybridSearchEngine:
         if self.embeddings is None or not self.documents:
             return []
 
-        query_embedding = self.model.encode([query], normalize_embeddings=True)[0]
+        clean_query = normalize_text(query).replace("ё", "е")
+        query_embedding = self.model.encode([clean_query or query], normalize_embeddings=True)[0]
         similarities = np.dot(self.embeddings, query_embedding)
         ranked_indices = np.argsort(similarities)[::-1]
 

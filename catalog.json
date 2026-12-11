@@ -9,15 +9,39 @@
           "columns": [
             {
               "name": "AlbumId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 347,
+                "min": 1,
+                "max": 347,
+                "pii_tags": []
+              }
             },
             {
               "name": "Title",
-              "type": "NVARCHAR(160)"
+              "type": "NVARCHAR(160)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 347,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "ArtistId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 204,
+                "min": 1,
+                "max": 275,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 347,
@@ -54,11 +78,27 @@
           "columns": [
             {
               "name": "ArtistId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 275,
+                "min": 1,
+                "max": 275,
+                "pii_tags": []
+              }
             },
             {
               "name": "Name",
-              "type": "NVARCHAR(120)"
+              "type": "NVARCHAR(120)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 275,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 275,
@@ -90,55 +130,161 @@
           "columns": [
             {
               "name": "CustomerId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 59,
+                "min": 1,
+                "max": 59,
+                "pii_tags": []
+              }
             },
             {
               "name": "FirstName",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 57,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "LastName",
-              "type": "NVARCHAR(20)"
+              "type": "NVARCHAR(20)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 59,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Company",
-              "type": "NVARCHAR(80)"
+              "type": "NVARCHAR(80)",
+              "stats": {
+                "null_count": 49,
+                "null_percentage": 83.05,
+                "unique_count": 10,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Address",
-              "type": "NVARCHAR(70)"
+              "type": "NVARCHAR(70)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 59,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "City",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 53,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "State",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 29,
+                "null_percentage": 49.15,
+                "unique_count": 25,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Country",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 24,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "PostalCode",
-              "type": "NVARCHAR(10)"
+              "type": "NVARCHAR(10)",
+              "stats": {
+                "null_count": 4,
+                "null_percentage": 6.78,
+                "unique_count": 55,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Phone",
-              "type": "NVARCHAR(24)"
+              "type": "NVARCHAR(24)",
+              "stats": {
+                "null_count": 1,
+                "null_percentage": 1.69,
+                "unique_count": 58,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Fax",
-              "type": "NVARCHAR(24)"
+              "type": "NVARCHAR(24)",
+              "stats": {
+                "null_count": 47,
+                "null_percentage": 79.66,
+                "unique_count": 12,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Email",
-              "type": "NVARCHAR(60)"
+              "type": "NVARCHAR(60)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 59,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "EMAIL"
+                ]
+              }
             },
             {
               "name": "SupportRepId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3,
+                "min": 3,
+                "max": 5,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 59,
@@ -225,63 +371,189 @@
           "columns": [
             {
               "name": "EmployeeId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": 1,
+                "max": 8,
+                "pii_tags": []
+              }
             },
             {
               "name": "LastName",
-              "type": "NVARCHAR(20)"
+              "type": "NVARCHAR(20)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "FirstName",
-              "type": "NVARCHAR(20)"
+              "type": "NVARCHAR(20)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Title",
-              "type": "NVARCHAR(30)"
+              "type": "NVARCHAR(30)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 5,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "ReportsTo",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 1,
+                "null_percentage": 12.5,
+                "unique_count": 3,
+                "min": 1,
+                "max": 6,
+                "pii_tags": []
+              }
             },
             {
               "name": "BirthDate",
-              "type": "DATETIME"
+              "type": "DATETIME",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": "1947-09-19 00:00:00",
+                "max": "1973-08-29 00:00:00",
+                "pii_tags": []
+              }
             },
             {
               "name": "HireDate",
-              "type": "DATETIME"
+              "type": "DATETIME",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 7,
+                "min": "2002-04-01 00:00:00",
+                "max": "2004-03-04 00:00:00",
+                "pii_tags": []
+              }
             },
             {
               "name": "Address",
-              "type": "NVARCHAR(70)"
+              "type": "NVARCHAR(70)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "City",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "State",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 1,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Country",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 1,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "PostalCode",
-              "type": "NVARCHAR(10)"
+              "type": "NVARCHAR(10)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Phone",
-              "type": "NVARCHAR(24)"
+              "type": "NVARCHAR(24)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 7,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "PHONE"
+                ]
+              }
             },
             {
               "name": "Fax",
-              "type": "NVARCHAR(24)"
+              "type": "NVARCHAR(24)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "PHONE"
+                ]
+              }
             },
             {
               "name": "Email",
-              "type": "NVARCHAR(60)"
+              "type": "NVARCHAR(60)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 8,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "EMAIL"
+                ]
+              }
             }
           ],
           "row_count": 8,
@@ -378,11 +650,27 @@
           "columns": [
             {
               "name": "GenreId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 25,
+                "min": 1,
+                "max": 25,
+                "pii_tags": []
+              }
             },
             {
               "name": "Name",
-              "type": "NVARCHAR(120)"
+              "type": "NVARCHAR(120)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 25,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 25,
@@ -414,39 +702,111 @@
           "columns": [
             {
               "name": "InvoiceId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 412,
+                "min": 1,
+                "max": 412,
+                "pii_tags": []
+              }
             },
             {
               "name": "CustomerId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 59,
+                "min": 1,
+                "max": 59,
+                "pii_tags": []
+              }
             },
             {
               "name": "InvoiceDate",
-              "type": "DATETIME"
+              "type": "DATETIME",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 354,
+                "min": "2021-01-01 00:00:00",
+                "max": "2025-12-22 00:00:00",
+                "pii_tags": []
+              }
             },
             {
               "name": "BillingAddress",
-              "type": "NVARCHAR(70)"
+              "type": "NVARCHAR(70)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 59,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "BillingCity",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 53,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "BillingState",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 202,
+                "null_percentage": 49.03,
+                "unique_count": 25,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "BillingCountry",
-              "type": "NVARCHAR(40)"
+              "type": "NVARCHAR(40)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 24,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "BillingPostalCode",
-              "type": "NVARCHAR(10)"
+              "type": "NVARCHAR(10)",
+              "stats": {
+                "null_count": 28,
+                "null_percentage": 6.8,
+                "unique_count": 55,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Total",
-              "type": "NUMERIC(10, 2)"
+              "type": "NUMERIC(10, 2)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 23,
+                "min": 0.99,
+                "max": 25.86,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 412,
@@ -513,23 +873,63 @@
           "columns": [
             {
               "name": "InvoiceLineId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 2240,
+                "min": 1,
+                "max": 2240,
+                "pii_tags": []
+              }
             },
             {
               "name": "InvoiceId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 412,
+                "min": 1,
+                "max": 412,
+                "pii_tags": []
+              }
             },
             {
               "name": "TrackId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 1984,
+                "min": 1,
+                "max": 3500,
+                "pii_tags": []
+              }
             },
             {
               "name": "UnitPrice",
-              "type": "NUMERIC(10, 2)"
+              "type": "NUMERIC(10, 2)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 2,
+                "min": 0.99,
+                "max": 1.99,
+                "pii_tags": []
+              }
             },
             {
               "name": "Quantity",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 1,
+                "min": 1,
+                "max": 1,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 2240,
@@ -576,11 +976,27 @@
           "columns": [
             {
               "name": "MediaTypeId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 5,
+                "min": 1,
+                "max": 5,
+                "pii_tags": []
+              }
             },
             {
               "name": "Name",
-              "type": "NVARCHAR(120)"
+              "type": "NVARCHAR(120)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 5,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 5,
@@ -612,11 +1028,27 @@
           "columns": [
             {
               "name": "PlaylistId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 18,
+                "min": 1,
+                "max": 18,
+                "pii_tags": []
+              }
             },
             {
               "name": "Name",
-              "type": "NVARCHAR(120)"
+              "type": "NVARCHAR(120)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 14,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 18,
@@ -648,11 +1080,27 @@
           "columns": [
             {
               "name": "PlaylistId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 14,
+                "min": 1,
+                "max": 18,
+                "pii_tags": []
+              }
             },
             {
               "name": "TrackId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3503,
+                "min": 1,
+                "max": 3503,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 8715,
@@ -684,39 +1132,111 @@
           "columns": [
             {
               "name": "TrackId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3503,
+                "min": 1,
+                "max": 3503,
+                "pii_tags": []
+              }
             },
             {
               "name": "Name",
-              "type": "NVARCHAR(200)"
+              "type": "NVARCHAR(200)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3257,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "AlbumId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 347,
+                "min": 1,
+                "max": 347,
+                "pii_tags": []
+              }
             },
             {
               "name": "MediaTypeId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 5,
+                "min": 1,
+                "max": 5,
+                "pii_tags": []
+              }
             },
             {
               "name": "GenreId",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 25,
+                "min": 1,
+                "max": 25,
+                "pii_tags": []
+              }
             },
             {
               "name": "Composer",
-              "type": "NVARCHAR(220)"
+              "type": "NVARCHAR(220)",
+              "stats": {
+                "null_count": 977,
+                "null_percentage": 27.89,
+                "unique_count": 853,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "Milliseconds",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3080,
+                "min": 1071,
+                "max": 5286953,
+                "pii_tags": []
+              }
             },
             {
               "name": "Bytes",
-              "type": "INTEGER"
+              "type": "INTEGER",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3501,
+                "min": 38747,
+                "max": 1059546140,
+                "pii_tags": []
+              }
             },
             {
               "name": "UnitPrice",
-              "type": "NUMERIC(10, 2)"
+              "type": "NUMERIC(10, 2)",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 2,
+                "min": 0.99,
+                "max": 1.99,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 3503,
@@ -789,23 +1309,67 @@
           "columns": [
             {
               "name": "customer_id",
-              "type": "int64"
+              "type": "int64",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": 1,
+                "max": 150,
+                "pii_tags": []
+              }
             },
             {
               "name": "email",
-              "type": "large_string"
+              "type": "large_string",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "EMAIL"
+                ]
+              }
             },
             {
               "name": "phone",
-              "type": "large_string"
+              "type": "large_string",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "PHONE"
+                ]
+              }
             },
             {
               "name": "city",
-              "type": "large_string"
+              "type": "large_string",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 7,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "total_orders",
-              "type": "int64"
+              "type": "int64",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 46,
+                "min": 1,
+                "max": 50,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 150,
@@ -852,31 +1416,91 @@
           "columns": [
             {
               "name": "employee_id",
-              "type": "int64"
+              "type": "int64",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": 1,
+                "max": 150,
+                "pii_tags": []
+              }
             },
             {
               "name": "full_name",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 16,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "department",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 5,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "email",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 10,
+                "null_percentage": 6.67,
+                "unique_count": 140,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "EMAIL"
+                ]
+              }
             },
             {
               "name": "phone",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": null,
+                "max": null,
+                "pii_tags": [
+                  "PHONE"
+                ]
+              }
             },
             {
               "name": "salary",
-              "type": "float64"
+              "type": "float64",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": 61053.52,
+                "max": 249706.34,
+                "pii_tags": []
+              }
             },
             {
               "name": "hire_date",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 143,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 150,
@@ -933,27 +1557,75 @@
           "columns": [
             {
               "name": "transaction_id",
-              "type": "int64"
+              "type": "int64",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 150,
+                "min": 1001,
+                "max": 1150,
+                "pii_tags": []
+              }
             },
             {
               "name": "customer_id",
-              "type": "int64"
+              "type": "int64",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 81,
+                "min": 1,
+                "max": 118,
+                "pii_tags": []
+              }
             },
             {
               "name": "amount",
-              "type": "float64"
+              "type": "float64",
+              "stats": {
+                "null_count": 12,
+                "null_percentage": 8.0,
+                "unique_count": 138,
+                "min": 571.85,
+                "max": 29999.3,
+                "pii_tags": []
+              }
             },
             {
               "name": "currency",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 1,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "status",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 3,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             },
             {
               "name": "created_at",
-              "type": "str"
+              "type": "str",
+              "stats": {
+                "null_count": 0,
+                "null_percentage": 0.0,
+                "unique_count": 148,
+                "min": null,
+                "max": null,
+                "pii_tags": []
+              }
             }
           ],
           "row_count": 150,

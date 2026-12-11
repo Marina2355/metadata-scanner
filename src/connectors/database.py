@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 from sqlalchemy import MetaData, Table, create_engine, func, inspect, select
 from sqlalchemy.engine import Connection, Engine
+from src.profiler import DataProfiler
 from .base import BaseConnector
 
 
@@ -86,3 +87,17 @@ class DatabaseConnector(BaseConnector):
                     clean_row[key] = value
             clean_rows.append(clean_row)
         return clean_rows
+
+    def get_column_stats(self, table_name: str, column_name: str, column_type: str) -> Dict[str, Any]:
+        if self.connection is None:
+            raise RuntimeError("Соединение с БД не установлено. Вызовите connect().")
+        upper_type = column_type.upper()
+        is_num_or_date = any(
+            kw in upper_type for kw in ("INT", "NUMERIC", "DECIMAL", "FLOAT", "REAL", "DOUBLE", "DATE", "TIME")
+        )
+        return DataProfiler.profile_sql_column(
+            conn=self.connection,
+            table_name=table_name,
+            column_name=column_name,
+            is_numeric_or_date=is_num_or_date,
+        )

@@ -7,11 +7,6 @@ from src.connectors import create_connector
 from src.search.enricher import build_searchable_text
 from src.search.search_engine import HybridSearchEngine
 
-try:
-    from src.profiler import profile_table
-except ImportError:
-    profile_table = None
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -32,9 +27,7 @@ class MetadataScannerPipeline:
             logger.warning(f"Файл {self.config_path} не найден, использую источники по умолчанию.")
             return [
                 {"id": "chinook_db", "type": "sqlite", "path": "./data/chinook.db"},
-                {"id": "hr_data", "type": "csv", "path": "./data/employees.csv"},
-                {"id": "finance_data", "type": "csv", "path": "./data/transactions.csv"},
-                {"id": "customers_data", "type": "parquet", "path": "./data/customers.parquet"},
+                {"id": "local_files", "type": "folder", "path": "./data"},
             ]
 
         raw_cfg = json.loads(self.config_path.read_text(encoding="utf-8"))
@@ -54,9 +47,6 @@ class MetadataScannerPipeline:
             try:
                 with create_connector(src) as connector:
                     meta = connector.extract_metadata(sample_limit=sample_limit)
-                    if profile_table is not None:
-                        for table in meta.get("tables", []):
-                            profile_table(connector, table)
                     catalog["sources"].append(meta)
                     logger.info(f"Источник {src_id} обработан: таблиц — {len(meta.get('tables', []))}")
             except Exception as exc:
@@ -87,6 +77,8 @@ class MetadataScannerPipeline:
                     col_name = col.get("name", "")
                     columns_list.append(col_name)
                     stats = col.get("stats", {})
+                    for tag in stats.get("pii_tags", []):
+                        pii_tags.append(str(tag))
                     tag = stats.get("pii_type") or stats.get("detected_type") or col.get("pii_type")
                     if tag:
                         pii_tags.append(str(tag))
