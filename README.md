@@ -81,3 +81,21 @@
 * Параметр `top_k` ограничен диапазоном от `1` до `50`.
 * Для коротких таблиц-справочников без описаний качество лексического поиска зависит от полноты словаря синонимов в `SYNONYMS_DICT`.
 
+## Запуск MCP-сервера (ТЗ №3)
+
+Для подключения Data Discovery Tool к ИИ-агенту реализован MCP-сервер (`src/mcp_server.py`) с транспортом `stdio` и тремя инструментами: `listSources`, `search`, `getSchema`.
+
+### Запуск одной командой
+
+```bash
+python src/mcp_server.py
+```
+{
+  "mcpServers": {
+    "data-discovery-tool": {
+      "command": "python",
+      "args": ["src/mcp_server.py"],
+      "cwd": "/путь/к/папке/metadata-scanner"
+    }
+  }
+}
