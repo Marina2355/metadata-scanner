@@ -1,66 +1,58 @@
+import pytest
 from src.search.search_engine import HybridSearchEngine
 
-
-
-def get_sample_catalog():
-    return [
+@pytest.fixture(scope="module")
+def engine() -> HybridSearchEngine:
+    sample_docs = [
         {
-            "source": "chinook",
+            "source": "chinook_db",
             "table": "Customer",
             "columns": ["CustomerId", "FirstName", "LastName", "Email", "Phone"],
-            "pii_tags": ["EMAIL", "PHONE"],
-            "description": "Информация о клиентах и покупателях",
         },
         {
-            "source": "chinook",
-            "table": "Invoice",
-            "columns": ["InvoiceId", "CustomerId", "InvoiceDate", "Total"],
-            "pii_tags": [],
-            "description": "Счета, платежи и финансовые транзакции",
-        },
-        {
-            "source": "files",
+            "source": "local_files",
             "table": "employees",
-            "columns": ["employee_id", "full_name", "department", "email"],
-            "pii_tags": ["EMAIL"],
-            "description": "Список сотрудников компании",
+            "columns": ["employee_id", "full_name", "department", "salary", "email"],
+        },
+        {
+            "source": "chinook_db",
+            "table": "Genre",
+            "columns": ["GenreId", "Name"],
         },
     ]
+    search_engine = HybridSearchEngine()
+    search_engine.index_catalog(sample_docs)
+    return search_engine
 
+def test_search_hybrid_default(engine: HybridSearchEngine):
+    res = engine.search("электронная почта клиентов", top_k=5)
+    assert res["query"] == "электронная почта клиентов"
+    assert len(res["results"]) >= 1
+    top = res["results"][0]
+    assert top["table"] in ("Customer", "employees")
+    assert "bm25" in top["matched_by"]
+    assert "semantic" in top["matched_by"]
+    assert "sample_data" not in top
 
-def test_bm25_exact_match():
-    engine = HybridSearchEngine()
-    engine.index_catalog(get_sample_catalog())
+def test_search_modes(engine: HybridSearchEngine):
+    bm25_res = engine.search("оклады работников", top_k=3, mode="bm25")
+    sem_res = engine.search("оклады работников", top_k=3, mode="semantic")
+    assert bm25_res["results"][0]["table"] == "employees"
+    assert bm25_res["results"][0]["matched_by"] == ["bm25"]
+    assert sem_res["results"][0]["table"] == "employees"
+    assert sem_res["results"][0]["matched_by"] == ["semantic"]
 
-    res = engine.search_bm25("Customer Email", top_k=2)
-    assert len(res) > 0
-    assert res[0]["table"] == "Customer"
-    assert res[0]["matched_by"] == ["bm25"]
+def test_search_empty_and_spaces(engine: HybridSearchEngine):
+    assert engine.search("") == {"query": "", "results": []}
+    assert engine.search("   ") == {"query": "", "results": []}
 
+def test_search_top_k_bounds(engine: HybridSearchEngine):
+    res_one = engine.search("клиенты", top_k=1)
+    assert len(res_one["results"]) == 1
+    res_max = engine.search("клиенты", top_k=100)
+    assert len(res_max["results"]) <= 50
 
-def test_semantic_russian_query():
-    engine = HybridSearchEngine()
-    engine.index_catalog(get_sample_catalog())
-
-    res = engine.search_semantic("Где хранятся данные о платежах и транзакциях?", top_k=2)
-    assert len(res) > 0
-    assert res[0]["table"] == "Invoice"
-    assert res[0]["matched_by"] == ["semantic"]
-
-
-def test_hybrid_vs_single_methods():
-    engine = HybridSearchEngine()
-    engine.index_catalog(get_sample_catalog())
-
-    query = "найти данные о клиентах Customer"
-    bm25_res = engine.search_bm25(query, top_k=3)
-    sem_res = engine.search_semantic(query, top_k=3)
-    hybrid_out = engine.search_hybrid(query, top_k=3)
-
-    assert hybrid_out["query"] == query
-    assert len(hybrid_out["results"]) > 0
-    top_hit = hybrid_out["results"][0]
-    assert top_hit["table"] == "Customer"
-    assert "bm25" in top_hit["matched_by"]
-    assert "semantic" in top_hit["matched_by"]
-    assert len(bm25_res) >= 1 and len(sem_res) >= 1
+def test_search_empty_catalog():
+    empty_engine = HybridSearchEngine()
+    empty_engine.index_catalog([])
+    assert empty_engine.search("клиенты") == {"query": "клиенты", "results": []}

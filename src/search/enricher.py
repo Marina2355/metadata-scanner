@@ -16,11 +16,11 @@ SYNONYMS_DICT: Dict[str, List[str]] = {
     "albums": ["альбомы", "пластинки", "релизы"],
     "artist": ["артист", "исполнитель", "музыкант", "группа", "певец", "musician", "band"],
     "artists": ["артисты", "исполнители", "музыканты", "группы"],
-    "genre": ["жанр", "музыкальный жанр", "стиль", "направление музыки", "style"],
-    "genres": ["жанры", "музыкальные жанры", "стили"],
+    "genre": ["жанр", "стиль", "направление музыки", "музыкальные жанры", "style"],
+    "genres": ["жанры", "стили", "музыкальные жанры"],
     "playlist": ["плейлист", "подборка", "сборник", "список воспроизведения"],
     "playlists": ["плейлисты", "подборки"],
-    "mediatype": ["формат", "форматы", "формат файла", "тип медиа", "формат аудио", "медиа"],
+    "mediatype": ["формат файла", "тип медиа", "формат аудио", "форматы музыкальных файлов"],
     "email": ["почта", "электронная почта", "емейл", "имейл", "mail", "e-mail", "персональные данные", "pii"],
     "phone": ["телефон", "номер телефона", "мобильный", "контакт", "сотовый", "персональные данные", "pii"],
     "salary": ["зарплата", "оклад", "доход", "выплата", "ставка", "wage", "income"],
@@ -34,13 +34,39 @@ SYNONYMS_DICT: Dict[str, List[str]] = {
     "first_name": ["имя", "фио", "персональные данные", "pii"],
     "last_name": ["фамилия", "фио", "персональные данные", "pii"],
     "full_name": ["фио", "имя и фамилия", "полное имя", "персональные данные", "pii"],
+    "клиент": ["customer", "customers", "client"],
+    "клиенты": ["customers", "customer", "clients"],
+    "клиентов": ["customers", "customer", "clients"],
+    "сотрудник": ["employee", "employees", "staff"],
+    "сотрудники": ["employees", "employee", "staff"],
+    "сотрудников": ["employees", "employee", "staff"],
+    "работник": ["employee", "employees"],
+    "работников": ["employees", "employee"],
+    "зарплата": ["salary", "amount", "total"],
+    "зарплаты": ["salary", "amount", "total"],
+    "оклад": ["salary"],
+    "оклады": ["salary"],
+    "почта": ["email", "mail"],
+    "почтой": ["email", "mail"],
+    "телефон": ["phone"],
+    "телефоны": ["phone"],
+    "телефонами": ["phone"],
+    "платеж": ["invoice", "transaction", "payment"],
+    "платежи": ["invoices", "transactions", "payments"],
+    "транзакция": ["transaction", "invoice"],
+    "транзакции": ["transactions", "invoices"],
+    "жанр": ["genre", "genres"],
+    "жанры": ["genres", "genre"],
+    "формат": ["mediatype"],
+    "форматы": ["mediatype"],
+    "музыка": ["track", "album", "artist", "genre"],
+    "музыкальные": ["track", "album", "artist", "genre", "mediatype"],
 }
 
-
 def normalize_text(text: str) -> str:
-    text = text.lower().replace("_", " ").replace("-", " ")
-    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
-    text = re.sub(r"[^\w\sа-яёa-z0-9]", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", str(text))
+    text = text.lower().replace("_", " ").replace("-", " ").replace("ё", "е")
+    text = re.sub(r"[^\w\sа-яa-z0-9]", " ", text, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", text).strip()
 
 def get_synonyms_for_token(token: str) -> List[str]:

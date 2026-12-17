@@ -1,5 +1,6 @@
 import json
 import logging
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -10,13 +11,12 @@ from src.search.search_engine import HybridSearchEngine
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
+    stream=sys.stderr,
 )
 logger = logging.getLogger("metadata_scanner")
 
 
 class MetadataScannerPipeline:
-    """Единый конвейер: сбор метаданных (ТЗ №1) + умный гибридный поиск (ТЗ №2)."""
-
     def __init__(self, config_path: str = "config.json", catalog_path: str = "catalog.json"):
         self.config_path = Path(config_path)
         self.catalog_path = Path(catalog_path)
@@ -36,7 +36,6 @@ class MetadataScannerPipeline:
         return raw_cfg
 
     def run_scan(self, sample_limit: int = 5) -> Dict[str, Any]:
-        """ТЗ №1: Подключение к источникам, сбор схем, статистики, PII и сохранение catalog.json."""
         logger.info("=== ЭТАП 1: Сбор метаданных и профилирование (ТЗ №1) ===")
         sources_cfg = self._load_config()
         catalog: Dict[str, Any] = {"sources": []}
@@ -95,7 +94,6 @@ class MetadataScannerPipeline:
         return documents
 
     def build_search_index(self, catalog: Dict[str, Any] | None = None) -> None:
-        """ТЗ №2: Подготовка документов с обогащением и индексация в HybridSearchEngine."""
         logger.info("=== ЭТАП 2: Инициализация умного гибридного поиска (ТЗ №2) ===")
         if catalog is None:
             if not self.catalog_path.exists():
@@ -110,13 +108,12 @@ class MetadataScannerPipeline:
         self.engine.index_catalog(documents)
         logger.info("Индексы BM25 и семантических эмбеддингов успешно построены.")
 
-    def search(self, query: str, top_k: int = 10) -> Dict[str, Any]:
-        """Единый API поиска по каталогу данных."""
+    def search(self, query: str, top_k: int = 10, mode: str = "hybrid") -> Dict[str, Any]:
         if self.engine is None:
             self.build_search_index()
 
         assert self.engine is not None
-        raw_result = self.engine.search_hybrid(query, top_k=top_k)
+        raw_result = self.engine.search(query=query, top_k=top_k, mode=mode)
 
         formatted_results = []
         for item in raw_result.get("results", []):
@@ -129,15 +126,25 @@ class MetadataScannerPipeline:
             })
 
         return {
-            "query": query,
+            "query": raw_result.get("query", query),
             "results": formatted_results,
         }
 
 
-def search(query: str, top_k: int = 10) -> Dict[str, Any]:
-    """Функция верхнего уровня для импорта и вызова из других модулей."""
-    pipeline = MetadataScannerPipeline()
-    return pipeline.search(query=query, top_k=top_k)
+_DEFAULT_PIPELINE: MetadataScannerPipeline | None = None
+
+
+def get_pipeline() -> MetadataScannerPipeline:
+    global _DEFAULT_PIPELINE
+    if _DEFAULT_PIPELINE is None:
+        _DEFAULT_PIPELINE = MetadataScannerPipeline(config_path="config.json", catalog_path="catalog.json")
+        _DEFAULT_PIPELINE.build_search_index()
+    return _DEFAULT_PIPELINE
+
+
+def search(query: str, top_k: int = 10, mode: str = "hybrid") -> Dict[str, Any]:
+    pipeline = get_pipeline()
+    return pipeline.search(query=query, top_k=top_k, mode=mode)
 
 
 def main() -> None:

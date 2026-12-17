@@ -1,102 +1,105 @@
+import logging
 from typing import Any, Dict, List
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
+from src.search.enricher import build_searchable_text, get_synonyms_for_token, normalize_text
 
-from src.search.enricher import get_synonyms_for_token, normalize_text
-
+logger = logging.getLogger("metadata_scanner.search")
 
 class HybridSearchEngine:
     MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
+    MIN_TOP_K = 1
+    MAX_TOP_K = 50
+    SEMANTIC_THRESHOLD = 0.25
 
     def __init__(self, model_name: str = MODEL_NAME):
         self.model_name = model_name
+        logger.info(f"Загрузка модели эмбеддингов: {model_name}")
         self.model = SentenceTransformer(model_name)
         self.documents: List[Dict[str, Any]] = []
         self.bm25 = None
         self.embeddings = None
 
     @staticmethod
-    def _stem_word(word: str) -> str:
-        if len(word) <= 3:
-            return word
-        ru_suffixes = (
-            "ами", "ями", "ому", "ему", "ого", "его", "ыми", "ими",
-            "ов", "ев", "ей", "ам", "ям", "ах", "ях", "ом", "ем",
-            "ую", "юю", "ая", "яя", "ое", "ее", "ые", "ие", "ый", "ий", "ой",
-            "у", "ю", "а", "я", "ы", "и", "е", "о", "ь",
-        )
-        for suf in ru_suffixes:
-            if word.endswith(suf) and len(word) - len(suf) >= 3:
-                return word[:-len(suf)]
-
-        en_suffixes = ("ing", "ed", "es", "s")
-        for suf in en_suffixes:
-            if word.endswith(suf) and len(word) - len(suf) >= 3:
-                return word[:-len(suf)]
-        return word
+    def _normalize_and_tokenize(text: str) -> List[str]:
+        normalized = normalize_text(text)
+        return [token for token in normalized.split() if len(token) > 1]
 
     @classmethod
-    def _normalize_and_tokenize(cls, text: str) -> List[str]:
-        cleaned = normalize_text(text).replace("ё", "е")
-        return [cls._stem_word(token) for token in cleaned.split() if len(token) > 1]
+    def _expand_query(cls, query: str) -> str:
+        tokens = cls._normalize_and_tokenize(query)
+        expanded = list(tokens)
+        for token in tokens:
+            syns = get_synonyms_for_token(token)
+            expanded.extend(syns)
+        return " ".join(expanded)
+
+    @staticmethod
+    def _validate_top_k(top_k: int) -> int:
+        if not isinstance(top_k, int) or isinstance(top_k, bool):
+            raise ValueError("Параметр top_k должен быть целым числом")
+        return max(HybridSearchEngine.MIN_TOP_K, min(HybridSearchEngine.MAX_TOP_K, top_k))
 
     def _build_document_text(self, item: Dict[str, Any]) -> str:
-        source_raw = str(item.get("source", ""))
-        table_raw = str(item.get("table", ""))
-        description_raw = str(item.get("description", ""))
+        if item.get("description"):
+            return str(item["description"])
 
-        parts: List[str] = [
-            normalize_text(source_raw),
-            normalize_text(table_raw),
-        ]
-
-        table_syns = get_synonyms_for_token(table_raw)
-        if table_syns:
-            parts.extend(table_syns)
-
-        if description_raw:
-            parts.append(normalize_text(description_raw))
-
-        columns = item.get("columns", [])
-        if isinstance(columns, list):
-            for col in columns:
-                col_str = str(col)
-                parts.append(normalize_text(col_str))
-                col_syns = get_synonyms_for_token(col_str)
-                if col_syns:
-                    parts.extend(col_syns)
-
-        tags = item.get("pii_tags", [])
-        if isinstance(tags, list):
-            for tag in tags:
-                tag_str = str(tag)
-                parts.append(normalize_text(tag_str))
-                tag_syns = get_synonyms_for_token(tag_str)
-                if tag_syns:
-                    parts.extend(tag_syns)
-                if tag_str.upper() in ("EMAIL", "PHONE", "SECRET"):
-                    parts.append("персональные данные pii")
-
-        return " ".join(p for p in parts if p).strip()
+        table_meta = {
+            "name": item.get("table", ""),
+            "row_count": item.get("row_count", 0),
+            "columns": [
+                {"name": col, "type": ""} if isinstance(col, str) else col
+                for col in item.get("columns", [])
+            ],
+        }
+        return build_searchable_text(
+            source_id=str(item.get("source", "")),
+            table_meta=table_meta,
+            use_synonyms=True,
+            use_stats_features=True,
+        )
 
     def index_catalog(self, catalog_items: List[Dict[str, Any]]) -> None:
-        self.documents = catalog_items
+        self.documents = catalog_items or []
         if not self.documents:
             self.bm25 = None
             self.embeddings = None
+            logger.warning("Передан пустой список документов для индексации")
             return
 
         corpus_texts = [self._build_document_text(doc) for doc in self.documents]
         tokenized_corpus = [self._normalize_and_tokenize(text) for text in corpus_texts]
         self.bm25 = BM25Okapi(tokenized_corpus)
-        self.embeddings = self.model.encode(corpus_texts, normalize_embeddings=True)
+        self.embeddings = self.model.encode(
+            corpus_texts,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        logger.info(f"Проиндексировано объектов каталога: {len(self.documents)}")
+
+    @staticmethod
+    def _format_hit(doc: Dict[str, Any], score: float, methods: List[str]) -> Dict[str, Any]:
+        raw_cols = doc.get("columns", [])
+        col_names = [
+            c.get("name", "") if isinstance(c, dict) else str(c)
+            for c in raw_cols
+        ]
+        return {
+            "source": str(doc.get("source", "")),
+            "table": str(doc.get("table", "")),
+            "columns": col_names,
+            "score": round(float(score), 4),
+            "matched_by": methods,
+        }
 
     def search_bm25(self, query: str, top_k: int = 10) -> List[Dict[str, Any]]:
-        if not self.bm25 or not self.documents:
+        if not isinstance(query, str) or not query.strip() or not self.bm25 or not self.documents:
             return []
 
-        tokens = self._normalize_and_tokenize(query)
+        k = self._validate_top_k(top_k)
+        expanded_query = self._expand_query(query)
+        tokens = self._normalize_and_tokenize(expanded_query)
         if not tokens:
             return []
 
@@ -104,65 +107,87 @@ class HybridSearchEngine:
         ranked_indices = np.argsort(scores)[::-1]
 
         results = []
-        for idx in ranked_indices[:top_k]:
+        for idx in ranked_indices[:k]:
             score = float(scores[idx])
             if score > 0:
-                doc = self.documents[idx].copy()
-                doc["score"] = round(score, 4)
-                doc["matched_by"] = ["bm25"]
-                results.append(doc)
+                results.append(self._format_hit(self.documents[idx], score, ["bm25"]))
         return results
 
     def search_semantic(self, query: str, top_k: int = 10) -> List[Dict[str, Any]]:
-        if self.embeddings is None or not self.documents:
+        if not isinstance(query, str) or not query.strip() or self.embeddings is None or not self.documents:
             return []
 
-        clean_query = normalize_text(query).replace("ё", "е")
-        query_embedding = self.model.encode([clean_query or query], normalize_embeddings=True)[0]
+        k = self._validate_top_k(top_k)
+        query_embedding = self.model.encode(
+            [query.strip()],
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )[0]
         similarities = np.dot(self.embeddings, query_embedding)
         ranked_indices = np.argsort(similarities)[::-1]
 
         results = []
-        for idx in ranked_indices[:top_k]:
+        for idx in ranked_indices[:k]:
             score = float(similarities[idx])
-            doc = self.documents[idx].copy()
-            doc["score"] = round(score, 4)
-            doc["matched_by"] = ["semantic"]
-            results.append(doc)
+            if score >= self.SEMANTIC_THRESHOLD:
+                results.append(self._format_hit(self.documents[idx], score, ["semantic"]))
         return results
 
     def search_hybrid(self, query: str, top_k: int = 10, rrf_k: int = 60) -> Dict[str, Any]:
-        pool_size = max(top_k * 2, 20)
-        bm25_results = self.search_bm25(query, top_k=pool_size)
-        semantic_results = self.search_semantic(query, top_k=pool_size)
+        clean_query = query.strip() if isinstance(query, str) else ""
+        k = self._validate_top_k(top_k)
+
+        if not clean_query or not self.documents:
+            return {"query": clean_query, "results": []}
+
+        pool_size = min(max(k * 2, 20), self.MAX_TOP_K)
+        bm25_results = self.search_bm25(clean_query, top_k=pool_size)
+        semantic_results = self.search_semantic(clean_query, top_k=pool_size)
 
         fused_scores: Dict[str, float] = {}
         doc_registry: Dict[str, Dict[str, Any]] = {}
         matched_methods: Dict[str, set] = {}
 
         for rank, item in enumerate(bm25_results, start=1):
-            doc_key = f"{item.get('source', '')}::{item.get('table', '')}"
+            doc_key = f"{item['source']}::{item['table']}"
             fused_scores[doc_key] = fused_scores.get(doc_key, 0.0) + 1.0 / (rrf_k + rank)
             doc_registry[doc_key] = item
             matched_methods.setdefault(doc_key, set()).add("bm25")
 
         for rank, item in enumerate(semantic_results, start=1):
-            doc_key = f"{item.get('source', '')}::{item.get('table', '')}"
+            doc_key = f"{item['source']}::{item['table']}"
             fused_scores[doc_key] = fused_scores.get(doc_key, 0.0) + 1.0 / (rrf_k + rank)
             if doc_key not in doc_registry:
                 doc_registry[doc_key] = item
             matched_methods.setdefault(doc_key, set()).add("semantic")
 
-        sorted_keys = sorted(fused_scores.keys(), key=lambda k: fused_scores[k], reverse=True)
+        sorted_keys = sorted(fused_scores.keys(), key=lambda key: fused_scores[key], reverse=True)
 
         final_results = []
-        for key in sorted_keys[:top_k]:
+        for key in sorted_keys[:k]:
             entry = doc_registry[key].copy()
             entry["score"] = round(fused_scores[key], 4)
-            entry["matched_by"] = sorted(list(matched_methods[key]))
+            entry["matched_by"] = sorted(matched_methods[key])
             final_results.append(entry)
 
         return {
-            "query": query,
+            "query": clean_query,
             "results": final_results,
         }
+
+    def search(self, query: str, top_k: int = 10, mode: str = "hybrid") -> Dict[str, Any]:
+        clean_query = query.strip() if isinstance(query, str) else ""
+        k = self._validate_top_k(top_k)
+
+        if not clean_query or not self.documents:
+            return {"query": clean_query, "results": []}
+
+        selected_mode = (mode or "hybrid").lower().strip()
+        if selected_mode == "hybrid":
+            return self.search_hybrid(clean_query, top_k=k)
+        if selected_mode == "bm25":
+            return {"query": clean_query, "results": self.search_bm25(clean_query, top_k=k)}
+        if selected_mode == "semantic":
+            return {"query": clean_query, "results": self.search_semantic(clean_query, top_k=k)}
+
+        raise ValueError(f"Неподдерживаемый режим поиска: '{mode}'. Доступны: hybrid, bm25, semantic.")
