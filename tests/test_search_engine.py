@@ -2,24 +2,22 @@ import pytest
 from src.search.search_engine import HybridSearchEngine
 
 @pytest.fixture(scope="module")
-def engine() -> HybridSearchEngine:
-    sample_docs = [
-        {
-            "source": "chinook_db",
-            "table": "Customer",
-            "columns": ["CustomerId", "FirstName", "LastName", "Email", "Phone"],
-        },
-        {
-            "source": "local_files",
-            "table": "employees",
-            "columns": ["employee_id", "full_name", "department", "salary", "email"],
-        },
-        {
-            "source": "chinook_db",
-            "table": "Genre",
-            "columns": ["GenreId", "Name"],
-        },
-    ]
+def test_search_format():
+    engine = SearchEngine("test_catalog.json")
+    result = engine.search_hybrid("customer", top_k=5)
+    
+    assert "query" in result
+    assert "results" in result
+    assert isinstance(result["results"], list)
+    
+    if result["results"]:
+        first_result = result["results"][0]
+        assert "source" in first_result
+        assert "table" in first_result
+        assert "columns" in first_result
+        assert "score" in first_result
+        assert "matched_by" in first_result
+        assert isinstance(first_result["matched_by"], list)
     search_engine = HybridSearchEngine()
     search_engine.index_catalog(sample_docs)
     return search_engine
