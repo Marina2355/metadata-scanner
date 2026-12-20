@@ -34,7 +34,22 @@ class HybridSearchEngine:
             syns = get_synonyms_for_token(token)
             expanded.extend(syns)
         return " ".join(expanded)
-
+def search(query: str, top_k: int = 10) -> dict:
+    """
+    Returns:
+    {
+      "query": str,
+      "results": [
+        {
+          "source": str,
+          "table": str,
+          "columns": List[str],
+          "score": float,
+          "matched_by": List[str] # ["bm25"], ["semantic"], or ["bm25", "semantic"]
+        }
+      ]
+    }
+    """
     @staticmethod
     def _validate_top_k(top_k: int) -> int:
         if not isinstance(top_k, int) or isinstance(top_k, bool):
